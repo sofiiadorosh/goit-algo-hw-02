@@ -12,34 +12,36 @@ class Request:
         return f"Заявка #{str(self.request_id)[:8]}"
 
 
-request_queue = Queue()
+class ServiceCenter:
+    def __init__(self):
+        self.request_queue = Queue()
 
+    def generate_request(self):
+        new_id = uuid4()
+        new_request = Request(new_id)
+        self.request_queue.put(new_request)
+        print(f"📥 {new_request} додана до черги.")
 
-def generate_request():
-    new_id = uuid4()
-    new_request = Request(new_id)
-    request_queue.put(new_request)
-    print(f"📥 {new_request} додана до черги.")
-
-
-def process_request():
-    if not request_queue.empty():
-        current_request = request_queue.get()
-        print(f"⚙️ Обробка {current_request}...")
-        sleep(0.5)
-        print(f"✅ {current_request} успішно оброблена.")
-    else:
-        print("😴 Черга порожня, сервіс очікує на нові заявки...")
+    def process_request(self):
+        if not self.request_queue.empty():
+            current_request = self.request_queue.get()
+            print(f"⚙️ Обробка {current_request}...")
+            sleep(0.5)
+            print(f"✅ {current_request} успішно оброблена.")
+        else:
+            print("😴 Черга порожня, сервіс очікує на нові заявки...")
 
 
 def main():
+    center = ServiceCenter()
     print("🚀 Сервісний центр розпочав роботу. (Натисніть Ctrl+C для зупинки)")
+
     try:
         while True:
             if choice([True, False]):
-                generate_request()
+                center.generate_request()
 
-            process_request()
+            center.process_request()
 
             sleep(1)
             print("-" * 50)
